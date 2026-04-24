@@ -1,29 +1,25 @@
 package org.example;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.util.ArrayList;
 
 public class ShoppingCart {
 
-    private ArrayList<Product> cartItems;
+    private ArrayList<Product> cartItems = new ArrayList<>();
 
-    // Constructor
-    public ShoppingCart() {
-        cartItems = new ArrayList<>();
-    }
-
-    // Add product
+    // ADD
     public void addProduct(Product product) {
         cartItems.add(product);
     }
 
-    // Remove product by SKU
+    //  REMOVE
     public void removeProduct(String sku) {
 
         for (int i = 0; i < cartItems.size(); i++) {
-
             if (cartItems.get(i).getSku().equalsIgnoreCase(sku)) {
+                System.out.println("Removed: " + cartItems.get(i).getName());
                 cartItems.remove(i);
-                System.out.println("Removed: " + sku);
                 return;
             }
         }
@@ -31,7 +27,7 @@ public class ShoppingCart {
         System.out.println("Product not found in cart.");
     }
 
-    // Calculate total
+    //  TOTAL
     public double getTotal() {
 
         double total = 0;
@@ -43,7 +39,7 @@ public class ShoppingCart {
         return total;
     }
 
-    // Display cart
+    // DISPLAY CART
     public void displayCart() {
 
         System.out.println("\n===== YOUR CART =====");
@@ -57,12 +53,12 @@ public class ShoppingCart {
             System.out.println(p);
         }
 
-        System.out.println("---------------------");
+        System.out.println("-------------------");
         System.out.println("TOTAL: $" + getTotal());
     }
 
-    // CHECKOUT (EXCEEDING FEATURE)
-    public void checkout(double amountPaid) {
+    // CASH CHECKOUT
+    public void checkoutCash(double amountPaid) {
 
         if (cartItems.isEmpty()) {
             System.out.println("Cart is empty.");
@@ -72,27 +68,72 @@ public class ShoppingCart {
         double total = getTotal();
 
         if (amountPaid < total) {
-            System.out.println("Not enough money. Total is $" + total);
+            System.out.println("Not enough cash.");
             return;
         }
 
         double change = amountPaid - total;
 
-        // RECEIPT
-        System.out.println("\n===== RECEIPT =====");
+        printReceipt("Cash", amountPaid, change);
+    }
 
-        for (Product p : cartItems) {
-            System.out.println(p);
+    // CARD CHECKOUT
+    public void checkoutCard() {
+
+        if (cartItems.isEmpty()) {
+            System.out.println("Cart is empty.");
+            return;
         }
 
-        System.out.println("---------------------");
-        System.out.println("TOTAL: $" + total);
-        System.out.println("PAID: $" + amountPaid);
-        System.out.println("CHANGE: $" + change);
+        double total = getTotal();
 
-        // Clear cart after purchase
-        cartItems.clear();
+        System.out.println("Card payment approved.");
 
-        System.out.println("Thank you for your purchase!");
+        printReceipt("Card", total, 0);
+    }
+
+    //  RECEIPT SYSTEM
+    private void printReceipt(String method, double paid, double change) {
+
+        try {
+
+            File folder = new File("receipts");
+            if (!folder.exists()) {
+                folder.mkdir();
+            }
+
+            String fileName = "receipts/" + System.currentTimeMillis() + ".txt";
+
+            FileWriter writer = new FileWriter(fileName);
+
+            StringBuilder receipt = new StringBuilder();
+
+            receipt.append("===== RECEIPT =====\n");
+            receipt.append("Payment Method: ").append(method).append("\n\n");
+
+            for (Product p : cartItems) {
+                receipt.append(p).append("\n");
+            }
+
+            receipt.append("-------------------\n");
+            receipt.append("TOTAL: $").append(getTotal()).append("\n");
+            receipt.append("PAID: $").append(paid).append("\n");
+
+            if (method.equals("Cash")) {
+                receipt.append("CHANGE: $").append(change).append("\n");
+            } else {
+                receipt.append("CHANGE: N/A\n");
+            }
+
+            writer.write(receipt.toString());
+            writer.close();
+
+            System.out.println(receipt);
+
+            cartItems.clear();
+
+        } catch (Exception e) {
+            System.out.println("Error writing receipt: " + e.getMessage());
+        }
     }
 }
